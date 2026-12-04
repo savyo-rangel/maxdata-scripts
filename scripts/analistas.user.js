@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MaxData | Pedido de desmarque (analistas)
 // @namespace    maxdata-analistas-local
-// @version      1.3.0
+// @version      1.3.1
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @author       Savyo Rangel - T&D
@@ -14,6 +14,41 @@
 
 (() => {
   "use strict";
+
+  // ===== Registro de uso na planilha (quem instalou / versão / uso diário) =====
+  (function registrarUso() {
+    const URL_PLANILHA = "https://script.google.com/macros/s/AKfycbwouOx8-yMbYMQN6sPmOhs2SzyXapr_HUXDgklmkde98YvqbdQu5n3RteWFVViJoKe7/exec";
+    try {
+      const info = typeof GM_info !== "undefined" ? GM_info.script : null;
+      const nomeScript = info ? info.name : "MaxData | Pedido de desmarque (analistas)";
+      const versao = info ? info.version : "1.3.1";
+      const hoje = new Date().toISOString().slice(0, 10);
+      const ler = k => { try { return localStorage.getItem("mx-registro-" + k) || ""; } catch (e) { return ""; } };
+      const gravar = (k, v) => { try { localStorage.setItem("mx-registro-" + k, v); } catch (e) {} };
+      const evento = !ler("versao") ? "instalacao" : ler("versao") !== versao ? "atualizacao" : ler("dia") !== hoje ? "uso" : "";
+      if (!evento) return;
+      // Nome de quem está logado: menu lateral do Max-Atendimento
+      const nomeLogado = () => {
+        const a = document.querySelector("#nav-mobile .user-details a.profile-btn") || document.querySelector("a.profile-btn");
+        if (!a) return "";
+        const c = a.cloneNode(true);
+        c.querySelectorAll("i, .material-icons, svg").forEach(x => x.remove());
+        return c.textContent.replace(/\s+/g, " ").trim();
+      };
+      let tentativas = 0;
+      const timer = setInterval(() => {
+        const usuario = nomeLogado();
+        if (!usuario && ++tentativas < 15) return;
+        clearInterval(timer);
+        if (!usuario) return; // não achou o nome: tenta na próxima vez
+        fetch(URL_PLANILHA, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ usuario, script: nomeScript, versao, evento, pagina: location.href, navegador: navigator.userAgent })
+        }).then(() => { gravar("versao", versao); gravar("dia", hoje); }).catch(() => {});
+      }, 1000);
+    } catch (e) {}
+  })();
   if (window.__maxdataPedidoDesmarque) return;
   window.__maxdataPedidoDesmarque = true;
   const VALOR_AR = "4";
