@@ -14,7 +14,7 @@
       "id": "lideres",
       "nome": "Pedidos de desmarque e relatos",
       "publico": "Líderes",
-      "versao": "1.4.2",
+      "versao": "1.4.3",
       "onde": "Painel",
       "descricao": "Mostra no painel os pedidos de desmarque de todas as equipes, com aviso sonoro, e os atendimentos das equipes dos líderes com o tempo sem relato.",
       "protegido": {
@@ -28,7 +28,7 @@
       "id": "supervisao",
       "nome": "Supervisão de Atendimentos",
       "publico": "Supervisão",
-      "versao": "1.4.2",
+      "versao": "1.4.3",
       "onde": "Painel",
       "descricao": "Versão completa: acompanhamento de todos os atendimentos, encerrados, indicadores e relatório.",
       "protegido": {
