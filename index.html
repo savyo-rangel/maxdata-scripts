@@ -142,7 +142,7 @@
   }
   abrirGuia.addEventListener('click', e => { e.preventDefault(); mostrarGuia(guia.hidden); });
   document.getElementById('fechar-guia').addEventListener('click', () => { mostrarGuia(false); abrirGuia.focus(); });
-  if (location.hash === '#como-liberar') mostrarGuia(true);
+  if (location.hash === '#como-liberar') history.replaceState(null, '', location.pathname + location.search); // sempre abre recolhido
   const lista = document.getElementById('lista');
   const busca = document.getElementById('busca');
   let scripts = [];
