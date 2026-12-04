@@ -22,6 +22,33 @@
   .passos b { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; }
   .passos p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--suave); }
   .passos a { color: var(--texto); font-weight: 600; }
+  .guia { padding: 20px; border: 1px solid var(--linha); border-radius: 12px; }
+  .guia h2 { margin-bottom: 4px; }
+  .guia > p { margin: 0 0 16px; font-size: 13.5px; color: var(--suave); }
+  .guia-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .guia-passos li { display: flex; flex-direction: column; gap: 10px; }
+  .guia-passos .txt { font-size: 13.5px; line-height: 1.45; }
+  .guia-passos .txt b { display: inline; margin: 0; font-weight: 600; }
+  .tela { position: relative; height: 190px; border: 1px solid var(--linha); border-radius: 10px; background: #fafafa; overflow: hidden; font-size: 11.5px; color: #333; }
+  .tela .barra { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; background: #e9e9ec; border-bottom: 1px solid #ddd; }
+  .tela .end { flex: 1; height: 20px; border-radius: 10px; background: #fff; padding: 0 8px; display: flex; align-items: center; color: #888; font-size: 10.5px; overflow: hidden; white-space: nowrap; }
+  .tela .ext { width: 20px; height: 20px; border-radius: 4px; background: #c9c9cf; flex: none; }
+  .tela .tm { width: 22px; height: 22px; border-radius: 5px; background: #222; flex: none; display: grid; grid-template-columns: 1fr 1fr; align-items: end; padding: 3px 3px 5px; gap: 2px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--verm); }
+  .tela .tm i { height: 6px; border-radius: 50%; background: #fff; }
+  .menu-ctx { position: absolute; right: 10px; top: 42px; width: 168px; background: #fff; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); padding: 4px 0; }
+  .menu-ctx div { padding: 6px 12px; }
+  .menu-ctx .sep { height: 1px; padding: 0; margin: 3px 0; background: #eee; }
+  .menu-ctx .alvo { background: #fde8e8; color: #9b1116; font-weight: 600; }
+  .pag { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .pag .tit { font-size: 13px; font-weight: 700; color: #111; }
+  .lin { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; background: #fff; border: 1px solid #eee; }
+  .lin.alvo { border-color: var(--verm); box-shadow: 0 0 0 2px #fde8e8; font-weight: 600; color: #111; }
+  .chave { width: 30px; height: 16px; border-radius: 8px; background: #bbb; position: relative; flex: none; }
+  .chave::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .chave.on { background: #1a73e8; }
+  .chave.on::after { left: 16px; }
+  .cursor { position: absolute; width: 18px; height: 18px; }
+  .nota { font-size: 12.5px; color: var(--suave); }
   .cab-cat { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   h2 { margin: 0; font-size: 17px; font-weight: 700; }
   input[type=search], input[type=password] { height: 36px; padding: 0 12px; border: 1px solid var(--linha); border-radius: 8px; font: inherit; font-size: 13.5px; min-width: 0; background: #fff; }
@@ -43,7 +70,7 @@
   .senha input { flex: 1; }
   .msg { width: 100%; font-size: 12.5px; color: #b3261e; min-height: 1em; }
   .vazio { grid-column: 1 / -1; padding: 8px 0; font-size: 14px; color: var(--suave); }
-  @media (max-width: 860px) { .cab { flex-direction: column; align-items: flex-start; } .lista, .passos { grid-template-columns: 1fr; } .cab-cat { flex-direction: column; align-items: stretch; } input[type=search] { width: 100%; } }
+  @media (max-width: 860px) { .guia-passos { grid-template-columns: 1fr; } .cab { flex-direction: column; align-items: flex-start; } .lista, .passos { grid-template-columns: 1fr; } .cab-cat { flex-direction: column; align-items: stretch; } input[type=search] { width: 100%; } }
 </style>
 </head>
 <body>
@@ -55,9 +82,47 @@
   </div>
   <ol class="passos" aria-label="Primeiro acesso">
     <li><span class="num">1</span><b>Instale o Tampermonkey</b><p>No Chrome, pela <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener">loja de extensões</a>.</p></li>
-    <li><span class="num">2</span><b>Libere os scripts</b><p>Em <i>chrome://extensions</i>, abra Detalhes do Tampermonkey e ligue “Permitir scripts de usuário”.</p></li>
+    <li><span class="num">2</span><b>Libere os scripts</b><p>Botão direito no ícone do Tampermonkey → <b style="display:inline;margin:0;font-weight:600">Gerenciar extensão</b> → ligue “Permitir scripts de usuário”. <a href="#como-liberar">Ver com imagens</a></p></li>
     <li><span class="num">3</span><b>Instale o seu script</b><p>Escolha abaixo e confirme no Tampermonkey. As atualizações chegam sozinhas.</p></li>
   </ol>
+  <section class="guia" id="como-liberar" aria-labelledby="t-guia">
+    <h2 id="t-guia">Como liberar os scripts no Chrome</h2>
+    <p>Precisa fazer só uma vez, logo depois de instalar o Tampermonkey.</p>
+    <ol class="guia-passos">
+      <li>
+        <div class="tela" role="img" aria-label="Barra do Chrome com o ícone do Tampermonkey destacado e o menu do botão direito aberto em Gerenciar extensão">
+          <div class="barra"><div class="end">painel.maxdata.com.br</div><span class="ext"></span><span class="tm"><i></i><i></i></span></div>
+          <div class="menu-ctx"><div>Tampermonkey</div><div class="sep"></div><div>Fixar</div><div>Remover do Chrome…</div><div class="alvo">Gerenciar extensão</div></div>
+          <svg class="cursor" style="left:118px;top:146px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="txt"><b>1.</b> Clique com o <b>botão direito</b> no ícone do Tampermonkey, ao lado da barra de endereço, e escolha <b>Gerenciar extensão</b>. Se o ícone não aparecer, clique no ícone de quebra-cabeça primeiro.</div>
+      </li>
+      <li>
+        <div class="tela" role="img" aria-label="Página da extensão com a chave Permitir scripts de usuário destacada e ligada">
+          <div class="barra"><div class="end">chrome://extensions/?id=…</div></div>
+          <div class="pag"><div class="tit">Tampermonkey</div>
+            <div class="lin"><span>Ativado</span><span class="chave on"></span></div>
+            <div class="lin alvo"><span>Permitir scripts de usuário</span><span class="chave on"></span></div>
+            <div class="lin"><span>Permitir no modo anônimo</span><span class="chave"></span></div>
+          </div>
+          <svg class="cursor" style="right:14px;top:112px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="txt"><b>2.</b> Na página que abrir, desça até <b>Permitir scripts de usuário</b> e <b>ligue a chave</b> (fica azul).</div>
+      </li>
+      <li>
+        <div class="tela" role="img" aria-label="Página de extensões do Chrome com a chave Modo do desenvolvedor no canto superior direito destacada">
+          <div class="barra"><div class="end">chrome://extensions</div></div>
+          <div class="pag"><div style="display:flex;justify-content:space-between;align-items:center"><div class="tit">Extensões</div>
+            <div class="lin alvo" style="padding:5px 8px;gap:8px"><span>Modo do desenvolvedor</span><span class="chave on"></span></div></div>
+            <div class="lin"><span>Tampermonkey</span><span class="chave on"></span></div>
+          </div>
+          <svg class="cursor" style="right:14px;top:72px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="txt"><b>3.</b> <b>Não achou essa opção?</b> Seu Chrome é mais antigo: em <i>chrome://extensions</i>, ligue <b>Modo do desenvolvedor</b>, no canto superior direito.</div>
+      </li>
+    </ol>
+    <p class="nota" style="margin:14px 0 0">Depois, volte aqui e clique em <b style="display:inline;margin:0">Instalar</b> no seu script. Se já estava com uma OS ou o painel aberto, aperte F5 nele.</p>
+  </section>
   <div class="cab-cat">
     <h2>Scripts disponíveis</h2>
     <input type="search" id="busca" placeholder="Buscar script" aria-label="Buscar script">
