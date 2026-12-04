@@ -82,11 +82,11 @@
   </div>
   <ol class="passos" aria-label="Primeiro acesso">
     <li><span class="num">1</span><b>Instale o Tampermonkey</b><p>No Chrome, pela <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener">loja de extensões</a>.</p></li>
-    <li><span class="num">2</span><b>Libere os scripts</b><p>Botão direito no ícone do Tampermonkey → <b style="display:inline;margin:0;font-weight:600">Gerenciar extensão</b> → ligue “Permitir scripts de usuário”. <a href="#como-liberar">Ver com imagens</a></p></li>
+    <li><span class="num">2</span><b>Libere os scripts</b><p>Botão direito no ícone do Tampermonkey → <b style="display:inline;margin:0;font-weight:600">Gerenciar extensão</b> → ligue “Permitir scripts de usuário”. <a href="#como-liberar" id="abrir-guia" aria-controls="como-liberar" aria-expanded="false">Ver com imagens</a></p></li>
     <li><span class="num">3</span><b>Instale o seu script</b><p>Escolha abaixo e confirme no Tampermonkey. As atualizações chegam sozinhas.</p></li>
   </ol>
-  <section class="guia" id="como-liberar" aria-labelledby="t-guia">
-    <h2 id="t-guia">Como liberar os scripts no Chrome</h2>
+  <section class="guia" id="como-liberar" aria-labelledby="t-guia" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="t-guia">Como liberar os scripts no Chrome</h2><button type="button" class="botao sec" id="fechar-guia">Fechar</button></div>
     <p>Precisa fazer só uma vez, logo depois de instalar o Tampermonkey.</p>
     <ol class="guia-passos">
       <li>
@@ -132,6 +132,17 @@
 
 <script>
 (() => {
+  const guia = document.getElementById('como-liberar');
+  const abrirGuia = document.getElementById('abrir-guia');
+  function mostrarGuia(abrir) {
+    guia.hidden = !abrir;
+    abrirGuia.setAttribute('aria-expanded', String(abrir));
+    abrirGuia.textContent = abrir ? 'Esconder imagens' : 'Ver com imagens';
+    if (abrir) guia.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  abrirGuia.addEventListener('click', e => { e.preventDefault(); mostrarGuia(guia.hidden); });
+  document.getElementById('fechar-guia').addEventListener('click', () => { mostrarGuia(false); abrirGuia.focus(); });
+  if (location.hash === '#como-liberar') mostrarGuia(true);
   const lista = document.getElementById('lista');
   const busca = document.getElementById('busca');
   let scripts = [];
