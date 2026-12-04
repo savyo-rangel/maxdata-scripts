@@ -17,7 +17,11 @@
       "versao": "1.4.1",
       "onde": "Painel",
       "descricao": "Mostra no painel os pedidos de desmarque de todas as equipes, com aviso sonoro, e os atendimentos das equipes dos líderes com o tempo sem relato.",
-      "protegido": null
+      "protegido": {
+  "iteracoes": 250000,
+  "sal": "CmeDP5DjjoO3mMQY8MDi7Q==",
+  "iv": "p7ks9fASvCULq61v",
+  "dados": "Gx161w3X3YtfQ+b0gEa0WbUUWDbW3+TWh9UILynRltsQxzTD9cAWDZaSuOUAJy2LW4jqi6QE93v6XEc+3nNPjh8t4pzH4QryFX+6xh/z+8A1NY7s5QoFdft8r0vzCKwslGLxRz7id7AssVtWhEHfzcekqNTbEgyUmViyrA=="
     },
     {
       "id": "supervisao",
@@ -26,7 +30,11 @@
       "versao": "1.4.1",
       "onde": "Painel",
       "descricao": "Versão completa: acompanhamento de todos os atendimentos, encerrados, indicadores e relatório.",
-      "protegido": null
+      "protegido": {
+  "iteracoes": 250000,
+  "sal": "vNikfEU1FWju4orYQmRgwg==",
+  "iv": "kE6PGeZENKyuHz0b",
+  "dados": "658HH71SN+lqD14HqPzw+0YKoW+xWK8B+mPdnZVW2DPf9bHmUV22200Jab5wA/keyfb8jB8h18Uy7go46H/jr037IrGi8ZeOYWaWm5qAYJKKpUAOry2bNxb740EmeFzARkK6Y+sRKkIuH9+yHrhfGNMA0vOhlibbHDvtAR/59w=="
     }
   ]
 }
