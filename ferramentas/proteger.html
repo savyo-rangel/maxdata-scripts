@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Proteger script com senha · Central de Scripts</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; color: #111e29; background: #eef3f9; }
+  main { max-width: 640px; margin: 40px auto; padding: 22px; background: #fff; border-radius: 10px; box-shadow: 0 6px 30px -18px rgba(17,30,41,.45); }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  p { font-size: 14px; line-height: 1.45; color: #4a6178; }
+  label { display: block; margin: 14px 0 4px; font-size: 13px; font-weight: 600; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #9fb3c8; border-radius: 6px; font: inherit; font-size: 14px; }
+  textarea { height: 150px; font-family: Consolas, monospace; font-size: 12.5px; }
+  button { margin-top: 14px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 6px; background: #1f5fbf; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Proteger um script com senha</h1>
+  <p>Gera o trecho <b>"protegido"</b> para colar no <i>catalogo.json</i>. O link do script fica cifrado: só quem digitar a senha na Central consegue ver e instalar. Tudo é feito aqui no seu navegador; nada é enviado.</p>
+  <form id="f">
+    <label for="url">Link do script (Raw do gist secreto, sem o código da versão)</label>
+    <input id="url" type="url" required placeholder="https://gist.githubusercontent.com/.../raw/arquivo.user.js">
+    <label for="senha">Senha</label>
+    <input id="senha" type="text" required autocomplete="off">
+    <button type="submit">Gerar</button>
+  </form>
+  <label for="saida">Cole no catálogo, no lugar de <code>"protegido": null</code></label>
+  <textarea id="saida" readonly></textarea>
+</main>
+<script>
+  const b64 = u => btoa(String.fromCharCode(...u));
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const url = document.getElementById('url').value.trim();
+    const senha = document.getElementById('senha').value;
+    const sal = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const iteracoes = 250000;
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+    const chave = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: iteracoes, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const dados = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, new TextEncoder().encode(url)));
+    document.getElementById('saida').value = '"protegido": ' + JSON.stringify({ iteracoes, sal: b64(sal), iv: b64(iv), dados: b64(dados) }, null, 2);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "atualizadoEm": "2026-12-04",
+  "scripts": [
+    {
+      "id": "analistas",
+      "nome": "Pedido de desmarque",
+      "publico": "Analistas",
+      "versao": "1.3.0",
+      "onde": "Tela da OS",
+      "descricao": "Depois de gravar AGUARDANDO RETORNO, avisa que o pedido de desmarque foi enviado, libera a prioridade e permite cancelar o pedido. Exige um relato antes do pedido.",
+      "arquivo": "scripts/analistas.user.js"
+    },
+    {
+      "id": "lideres",
+      "nome": "Pedidos de desmarque e relatos",
+      "publico": "Líderes",
+      "versao": "1.4.1",
+      "onde": "Painel",
+      "descricao": "Mostra no painel os pedidos de desmarque de todas as equipes, com aviso sonoro, e os atendimentos das equipes dos líderes com o tempo sem relato.",
+      "arquivo": "scripts/lideres.user.js"
+    },
+    {
+      "id": "supervisao",
+      "nome": "Supervisão de Atendimentos",
+      "publico": "Supervisão",
+      "versao": "1.4.1",
+      "onde": "Painel",
+      "descricao": "Versão completa: acompanhamento de todos os atendimentos, encerrados, indicadores e relatório.",
+      "protegido": null
+    }
+  ]
+}
