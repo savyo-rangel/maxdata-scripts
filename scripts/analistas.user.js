@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MaxData | Pedido de desmarque (analistas)
 // @namespace    maxdata-analistas-local
-// @version      1.3.1
+// @version      1.3.2
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @author       Savyo Rangel - T&D
@@ -21,7 +21,7 @@
     try {
       const info = typeof GM_info !== "undefined" ? GM_info.script : null;
       const nomeScript = info ? info.name : "MaxData | Pedido de desmarque (analistas)";
-      const versao = info ? info.version : "1.3.1";
+      const versao = info ? info.version : "1.3.2";
       const hoje = new Date().toISOString().slice(0, 10);
       const ler = k => { try { return localStorage.getItem("mx-registro-" + k) || ""; } catch (e) { return ""; } };
       const gravar = (k, v) => { try { localStorage.setItem("mx-registro-" + k, v); } catch (e) {} };
@@ -62,6 +62,10 @@
     hour: "2-digit",
     minute: "2-digit"
   });
+  const quando = d => {
+    const dt = new Date(d), hoje = new Date();
+    return dt.toDateString() === hoje.toDateString() ? `às ${hora(d)}` : `em ${dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${hora(d)}`;
+  };
   let prioridadeAntes = null;
   let salvoAR = ehARValor(opcaoSalva(prioridade())?.value, opcaoSalva(prioridade())?.text);
   let pedidoEm = salvoAR ? horaDoPedidoNoHistorico() : null;
@@ -214,7 +218,7 @@
     if (bloqueado && !escolhidoAR) return aviso(TEXTO_TRAVA, true);
     if (situacaoPedido === "atendido") return aviso("Pedido atendido: você foi desmarcado deste atendimento.");
     if (situacaoPedido === "encerrado") return aviso(`Pedido encerrado: a prioridade voltou para ${novaPrioridade || "outra"} e o atendimento continua com você. Recarregue a página (F5) antes de gravar.`, true);
-    if (salvoAR && escolhidoAR) aviso(`Pedido de desmarque enviado${pedidoEm ? ` às ${hora(pedidoEm)}` : ""}. Aguarde o líder desmarcar.`, false, {
+    if (salvoAR && escolhidoAR) aviso(`Pedido de desmarque enviado${pedidoEm ? ` ${quando(pedidoEm)}` : ""}. Aguarde o líder desmarcar.`, false, {
       texto: "Cancelar pedido",
       acao: cancelarPedido
     }); else if (!salvoAR && escolhidoAR) aviso("Clique em GRAVAR para enviar o pedido de desmarque. Relate o atendimento antes.", true); else if (salvoAR && !escolhidoAR) aviso("Clique em GRAVAR para confirmar o cancelamento do pedido de desmarque.", true); else aviso("");
