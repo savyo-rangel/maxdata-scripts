@@ -14,7 +14,7 @@
       "id": "lideres",
       "nome": "Pedidos de desmarque e relatos",
       "publico": "Líderes",
-      "versao": "1.4.5",
+      "versao": "1.4.6",
       "onde": "Painel",
       "descricao": "Mostra os pedidos de desmarque das equipes, com aviso sonoro, e quem está há mais de 30 minutos sem relatar.",
       "protegido": {
@@ -28,7 +28,7 @@
       "id": "supervisao",
       "nome": "Supervisão de Atendimentos",
       "publico": "Supervisão",
-      "versao": "1.4.5",
+      "versao": "1.4.6",
       "onde": "Painel",
       "descricao": "Acompanhamento geral dos atendimentos e relatórios.",
       "protegido": {
