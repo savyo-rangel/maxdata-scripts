@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         MaxData | Pedido de desmarque (analistas)
+// @name         MaxData | Ferramentas do analista
 // @namespace    maxdata-analistas-local
 // @version      1.5.3
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
