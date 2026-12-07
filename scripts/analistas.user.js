@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         MaxData | Ferramentas do analista
+// @name         MaxData | Solicitação de Desmarque e Notificações
 // @namespace    maxdata-analistas-local
-// @version      1.5.4
+// @version      1.5.5
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @author       Caio Cesar, Savyo Rangel - T&D
