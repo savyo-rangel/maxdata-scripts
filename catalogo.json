@@ -14,7 +14,7 @@
       "id": "lideres",
       "nome": "Pedidos de desmarque e relatos",
       "publico": "Líderes",
-      "versao": "1.4.6",
+      "versao": "1.4.7",
       "onde": "Painel",
       "descricao": "Mostra os pedidos de desmarque das equipes, com aviso sonoro, e quem está há mais de 30 minutos sem relatar.",
       "protegido": {
