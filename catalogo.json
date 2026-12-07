@@ -1,12 +1,12 @@
 {
-  "atualizadoEm": "2026-12-04",
+  "atualizadoEm": "2026-12-07",
   "scripts": [
     {
       "id": "analistas",
       "nome": "Ferramentas do analista",
       "publico": "Analistas",
-      "versao": "1.5."3,
-      "onde": "Tela da OS",
+      "versao": "1.5.3",
+      "onde": "Max-Atendimento e painel",
       "descricao": "Pedido de desmarque ao líder, aviso para relatar a OS a cada 30 minutos e aviso de atendimento na fila do painel.",
       "arquivo": "scripts/analistas.user.js"
     },
