@@ -5,7 +5,7 @@
       "id": "analistas",
       "nome": "Ferramentas do analista",
       "publico": "Analistas",
-      "versao": "1.5.3",
+      "versao": "1.5.4",
       "onde": "Max-Atendimento e painel",
       "descricao": "Pedido de desmarque ao líder, aviso para relatar a OS a cada 30 minutos e aviso de atendimento na fila do painel.",
       "arquivo": "scripts/analistas.user.js"
