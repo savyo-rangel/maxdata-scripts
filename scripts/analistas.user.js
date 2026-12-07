@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         MaxData | Pedido de desmarque (analistas)
 // @namespace    maxdata-analistas-local
-// @version      1.5.0
+// @version      1.5.3
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
-// @author       Savyo Rangel - T&D, Caio Cesar
+// @author       Caio Cesar, Savyo Rangel - T&D 
 // @description  Pedido de desmarque na tela da OS, aviso de relato a cada 30 minutos nas OS em atendimento e aviso de atendimento na fila do painel (disponível/plantão). Não grava nada na OS sozinho.
 // @match        http://externo.maxdatasistema.com.br/*
 // @match        https://externo.maxdatasistema.com.br/*
@@ -435,12 +435,22 @@
     // --- Lista de OS acompanhadas ---
     // Fonte: "Meus Atendimentos" do usuário logado. Só as linhas verdes da seção "Em Atendimento"
     // (são as que aparecem no painel). Linha branca (ex.: OS de teste/treinamento) e outras seções = sem aviso.
-    function osMarcadas(doc) {
-      if (!doc.querySelector("#result-main #li-emAtendimento")) return null; // tela não reconhecida
+    // Só entram OS cuja coluna "Resp" é o próprio usuário logado (admin/líder enxerga OS de outros analistas).
+    function osMarcadas(doc, usuario) {
+      const li = doc.querySelector("#result-main #li-emAtendimento");
+      if (!li) return null; // tela não reconhecida
       const nums = new Set();
-      for (const tr of doc.querySelectorAll("#li-emAtendimento tbody tr.green")) {
-        const os = (tr.cells[0]?.textContent || "").trim();
-        if (/^\d+$/.test(os)) nums.add(os);
+      const eu = normalizar(usuario);
+      if (!eu) return nums;
+      for (const tabela of li.querySelectorAll("table")) {
+        const cab = [ ...tabela.querySelectorAll("thead th") ].map(th => normalizar(th.getAttribute("data-title") || th.textContent));
+        const colResp = cab.indexOf("RESP");
+        if (colResp < 0) continue;
+        for (const tr of tabela.querySelectorAll("tbody tr.green")) {
+          const os = (tr.cells[0]?.textContent || "").trim();
+          const resp = normalizar(tr.cells[colResp]?.textContent);
+          if (/^\d+$/.test(os) && resp === eu) nums.add(os);
+        }
       }
       return nums;
     }
@@ -522,7 +532,7 @@
       try {
         const { doc } = await baixar(URL_MEUS);
         guardarStatus(doc);
-        const marcadas = osMarcadas(doc);
+        const marcadas = osMarcadas(doc, GM_getValue(K.usuario, ""));
         if (!marcadas) {
           erro = doc.querySelector('input[type="password"]') ? "Meus atendimentos: sessão expirada" : "Meus atendimentos: tela não reconhecida";
           return;
@@ -583,7 +593,8 @@
             diag[os] = "pedido de desmarque pendente (sem aviso)";
             continue;
           }
-          const base = a.base || lista[os].visto;
+          // Conta a partir do mais recente: captura/transferência, último relato válido ou quando a OS ficou marcada (verde).
+          const base = Math.max(a.base || 0, lista[os].visto || 0);
           const minutos = Math.floor((agora - base) / MIN);
           const janela = Math.floor((agora - base) / LIMITE);
           if (janela > 0) {
@@ -658,10 +669,54 @@
     window.addEventListener("pagehide", () => { if (GM_getValue(K.vigia, null)?.id === meuId) GM_setValue(K.vigia, null); });
 
     // Status vindo do Max-Atendimento. Sem informação recente: avisa (é melhor sobrar que faltar).
-    function statusAtual() {
+    function statusEstou() {
       const s = GM_getValue(K.status, null);
       if (!s || Date.now() - s.em > 15 * MIN) return { pode: true, texto: "desconhecido (abra o Max-Atendimento)" };
       return { pode: s.valor === "0" || s.valor === "2", texto: s.texto || s.valor };
+    }
+
+    // Coluna "Atendentes Disponíveis" do painel: verde = livre (disponível ou plantão), amarelo = indisponível.
+    // Quem puxa uma OS sai dessa coluna (vai para "Atendimentos Em Andamento").
+    const norm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+    function corDe(el) {
+      for (let n = el; n && n !== document.body; n = n.parentElement) {
+        const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(getComputedStyle(n).backgroundColor || "");
+        if (!m || m[4] === "0") continue; // transparente: olha o elemento de fora
+        const [r, g, b] = [ +m[1], +m[2], +m[3] ];
+        if (r > 180 && g > 150 && b < 120) return "amarelo";
+        if (g > r + 30 && g > b) return "verde";
+        return "outra";
+      }
+      return "outra";
+    }
+    function lerDisponiveis() {
+      const tabelas = [ ...document.querySelectorAll("table") ].filter(t => {
+        const cab = [ ...t.querySelectorAll("th, .table-header td") ].map(c => norm(c.textContent));
+        return cab[0] === "ATENDENTE" && cab.includes("TEMPO") && !cab.includes("CLIENTE");
+      });
+      if (!tabelas.length) return null;
+      const lista = [];
+      for (const tab of tabelas) for (const tr of tab.querySelectorAll("tr")) {
+        if (tr.classList.contains("table-header") || tr.querySelector("th")) continue;
+        const nome = norm(tr.cells?.[0]?.textContent);
+        if (!nome || /NENHUM ATENDENTE/.test(nome)) continue;
+        lista.push({ nome, cor: corDe(tr.cells[0]) });
+      }
+      return lista;
+    }
+    const mesmo = (a, b) => a === b || a.startsWith(b + " ") || b.startsWith(a + " ");
+    // Decide se este analista recebe aviso de fila agora.
+    function statusAtual() {
+      const estou = statusEstou();
+      if (!estou.pode) return { pode: false, texto: `${estou.texto} no Max-Atendimento` };
+      const eu = norm(GM_getValue("mxr_usuario", ""));
+      const disp = lerDisponiveis();
+      if (!eu || disp === null) return { pode: true, texto: `${estou.texto} (coluna do painel não lida)` };
+      const iguais = disp.filter(d => d.nome === eu), parecidos = disp.filter(d => mesmo(d.nome, eu));
+      const meu = iguais[0] || (parecidos.length === 1 ? parecidos[0] : null);
+      if (!meu) return { pode: false, texto: "fora da coluna de disponíveis (em atendimento ou fora do painel)" };
+      if (meu.cor === "amarelo") return { pode: false, texto: "amarelo no painel (indisponível)" };
+      return { pode: true, texto: `${estou.texto}, verde no painel` };
     }
 
     // Leitura da fila "Atendimentos Pendentes". O tempo vem em HH:mm (00:05 = 5 min).
@@ -682,8 +737,9 @@
         return label && tempo ? { seg: segundos(tempo) } : null;
       }).filter(Boolean);
       if (itens.length) return itens;
-      if (/Nenhum Atendimento Pendente/i.test(painel.innerText || painel.textContent || "")) return [];
-      return null; // tela em transição
+      // Fila vazia: mensagem "Nenhum Atendimento Pendente" ou tabela só com o cabeçalho.
+      if (/Nenhum Atendimento Pendente/i.test(painel.innerText || painel.textContent || "") || painel.querySelector("table")) return [];
+      return null; // tela ainda carregando
     }
 
     // O painel mostra só "ATENDIMENTO 1, 2, 3" (posição), então cada atendimento é reconhecido pelo tempo.
@@ -737,7 +793,9 @@
 
     GM_registerMenuCommand("Aviso de fila: diagnóstico", () => {
       const st = statusAtual();
-      alert(`Esta aba do painel avisa: ${souVigia ? "sim" : "não"}\nStatus do analista: ${st.texto}\nRecebe aviso de fila: ${st.pode ? "sim" : "não"}\nAtendimentos pendentes: ${pendentes === null ? "fila ainda não lida" : pendentes.length}\n\nÚltimos avisos:\n${ultimosAvisos.join("\n") || "nenhum"}`);
+      const disp = lerDisponiveis();
+      const coluna = disp === null ? "não encontrada" : (disp.map(d => `${d.nome} (${d.cor})`).join(", ") || "vazia");
+      alert(`Esta aba do painel avisa: ${souVigia ? "sim" : "não"}\nUsuário: ${GM_getValue("mxr_usuario", "") || "não identificado (abra o Max-Atendimento)"}\nSituação: ${st.texto}\nRecebe aviso de fila: ${st.pode ? "sim" : "não"}\nColuna de disponíveis: ${coluna}\nAtendimentos pendentes: ${pendentes === null ? "fila ainda não lida" : pendentes.length}\n\nÚltimos avisos:\n${ultimosAvisos.join("\n") || "nenhum"}`);
     });
     GM_registerMenuCommand("Aviso de fila: testar notificação", () => notificar("🔔 Chegou atendimento! (teste)", "Tem um cliente esperando no painel.", "mxf-teste"));
 
