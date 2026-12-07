@@ -3,7 +3,7 @@
   "scripts": [
     {
       "id": "analistas",
-      "nome": "Ferramentas do analista",
+      "nome": "Solicitação de Desmarque e Notificações",
       "publico": "Analistas",
       "versao": "1.5.5",
       "onde": "Max-Atendimento e painel",
