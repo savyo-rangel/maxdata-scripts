@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         MaxData | Ferramentas do analista
 // @namespace    maxdata-analistas-local
-// @version      1.5.3
+// @version      1.5.4
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
-// @author       Caio Cesar, Savyo Rangel - T&D 
+// @author       Caio Cesar, Savyo Rangel - T&D
 // @description  Pedido de desmarque na tela da OS, aviso de relato a cada 30 minutos nas OS em atendimento e aviso de atendimento na fila do painel (disponível/plantão). Não grava nada na OS sozinho.
 // @match        http://externo.maxdatasistema.com.br/*
 // @match        https://externo.maxdatasistema.com.br/*
@@ -532,6 +532,15 @@
       try {
         const { doc } = await baixar(URL_MEUS);
         guardarStatus(doc);
+        // O sistema lembra o último filtro "Respo." usado. Se estiver em outra pessoa, a tela não mostra
+        // as OS do próprio usuário: ignora essa leitura e mantém a lista anterior.
+        const resp = doc.querySelector("select#Pesquisa_Responsavel");
+        const respSel = resp && ([ ...resp.options ].find(o => o.hasAttribute("selected"))?.value || "");
+        const respMeu = doc.querySelector("#RespOriginal")?.value || "";
+        if (respSel && respMeu && respSel !== respMeu) {
+          erro = "Meus Atendimentos está filtrado por outro responsável. Volte o filtro \"Respo.\" para você.";
+          return;
+        }
         const marcadas = osMarcadas(doc, GM_getValue(K.usuario, ""));
         if (!marcadas) {
           erro = doc.querySelector('input[type="password"]') ? "Meus atendimentos: sessão expirada" : "Meus atendimentos: tela não reconhecida";
