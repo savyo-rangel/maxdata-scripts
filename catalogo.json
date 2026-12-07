@@ -28,7 +28,7 @@
       "id": "supervisao",
       "nome": "Supervisão de Atendimentos",
       "publico": "Supervisão",
-      "versao": "1.4.7",
+      "versao": "1.4.8",
       "onde": "Painel",
       "descricao": "Acompanhamento geral dos atendimentos e relatórios.",
       "protegido": {
