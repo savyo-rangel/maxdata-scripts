@@ -2,7 +2,7 @@
 // @name         MaxData | Pedidos de desmarque e relatos (líderes)
 // @namespace    maxdata-lideres-local
 // @version      1.4.1
-// @author       Savyo Rangel - T&D
+// @author       Caio Cesar, Savyo Rangel - T&D
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/lideres.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/lideres.user.js
 // @description  Mostra no painel os pedidos de desmarque (prioridade AGUARDANDO RETORNO) de todas as equipes, com som, e os atendimentos há mais de 30 min sem relato.
