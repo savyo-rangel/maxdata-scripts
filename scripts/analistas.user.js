@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MaxData | Solicitação de Desmarque e Notificações
 // @namespace    maxdata-analistas-local
-// @version      1.5.5
+// @version      1.5.7
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @author       Caio Cesar, Savyo Rangel - T&D
@@ -342,7 +342,7 @@
     const LEASE = 45000;
     const K = {
       usuario: "mxr_usuario", lista: "mxr_os", avisos: "mxr_avisos", estado: "mxr_estado",
-      focar: "mxr_focar", ack: "mxr_ack", rechecar: "mxr_rechecar", vigia: "mxr_vigia", diag: "mxr_diag"
+      focar: "mxr_focar", ack: "mxr_ack", rechecar: "mxr_rechecar", vigia: "mxr_vigia", diag: "mxr_diag", enviados: "mxr_enviados"
     };
     const URL_MEUS = "/Atendimentos/meus-atendimentos";
     const urlOS = os => `${location.origin}/Atendimentos/Atendimento/${os}`;
@@ -395,7 +395,31 @@
       let ultimoRelato = 0;
       for (const m of msgs) if (m.em >= desde && m.autor === tec && relatoValido(m.texto)) ultimoRelato = Math.max(ultimoRelato, m.em);
       const base = Math.max(desde, ultimoRelato) || null;
-      return { tec, emAtendimento: cb.hasAttribute("checked"), pedidoDesmarque, base, ultimoRelato };
+      return { tec, emAtendimento: cb.hasAttribute("checked"), pedidoDesmarque, base, ultimoRelato, tipo: tipoAtendimento(doc) };
+    }
+
+    // Tipo do atendimento: só SUPORTE TEL / SUPORTE REMOTO aparecem no painel.
+    // Migração, instalação, CS, treinamento etc. ficam verdes em "Meus Atendimentos", mas não estão no painel.
+    function valorCampo(doc, rotulo, rxNome) {
+      const alvo = normalizar(rotulo);
+      for (const el of doc.querySelectorAll("span, label, div, td, th")) {
+        if (el.children.length || normalizar(el.textContent) !== alvo) continue;
+        for (let c = el.parentElement, i = 0; c && i < 3; c = c.parentElement, i++) {
+          const campos = c.querySelectorAll("select, input:not([type=hidden]):not([type=checkbox])");
+          if (campos.length > 1) break; // subiu demais: pegou outros campos junto
+          const campo = campos[0];
+          if (campo) return campo.tagName === "SELECT" ? (opcaoMarcada(campo)?.textContent || "").trim() : (campo.value || campo.getAttribute("value") || "").trim();
+        }
+      }
+      const porNome = [ ...doc.querySelectorAll("select, input") ].find(c => rxNome.test(c.name || c.id || ""));
+      if (porNome) return porNome.tagName === "SELECT" ? (opcaoMarcada(porNome)?.textContent || "").trim() : (porNome.value || porNome.getAttribute("value") || "").trim();
+      return "";
+    }
+    function tipoAtendimento(doc) {
+      const texto = valorCampo(doc, "Tipo Atend.", /tipo.?atend/i) || valorCampo(doc, "Tipo Suporte", /tipo.?suporte/i);
+      if (!texto) return { lido: false, texto: "", painel: true };
+      const t = normalizar(texto);
+      return { lido: true, texto, painel: /SUPORTE/.test(t) && /(TEL|REMOT)/.test(t) };
     }
 
     // --- Usuário logado ---
@@ -434,7 +458,7 @@
 
     // --- Lista de OS acompanhadas ---
     // Fonte: "Meus Atendimentos" do usuário logado. Só as linhas verdes da seção "Em Atendimento"
-    // (são as que aparecem no painel). Linha branca (ex.: OS de teste/treinamento) e outras seções = sem aviso.
+    // (depois, na leitura da OS, só ficam as de SUPORTE TEL/REMOTO, que são as do painel). Linha branca (ex.: OS de teste/treinamento) e outras seções = sem aviso.
     // Só entram OS cuja coluna "Resp" é o próprio usuário logado (admin/líder enxerga OS de outros analistas).
     function osMarcadas(doc, usuario) {
       const li = doc.querySelector("#result-main #li-emAtendimento");
@@ -507,6 +531,19 @@
       });
     }
 
+    // Trava contra aviso em dobro: grava na hora (não só no fim do ciclo) e confere o que já foi enviado por qualquer aba.
+    // Mesma OS: no máximo 1 aviso a cada 25 min.
+    function podeAvisar(os, marca) {
+      const env = ler(K.enviados, {}), agora = Date.now();
+      for (const k of Object.keys(env)) if (agora - (env[k].em || 0) > 6 * 60 * MIN) delete env[k];
+      const ult = env[os];
+      if (ult && (ult.marca === marca || agora - ult.em < 25 * MIN)) { GM_setValue(K.enviados, env); return false; }
+      env[os] = { marca, em: agora };
+      GM_setValue(K.enviados, env);
+      const av = ler(K.avisos, {}); av[os] = marca; GM_setValue(K.avisos, av);
+      return true;
+    }
+
     // --- Vigia: uma aba por vez confere todas as OS ---
     const meuId = uid();
     let souVigia = false, ocupado = false, ultimaLista = 0, erro = "";
@@ -572,7 +609,11 @@
         await atualizarLista();
         const lista = ler(K.lista, {}), avisos = ler(K.avisos, {}), estado = ler(K.estado, {});
         const diag = {}, removidas = [];
+        let perdeuVigia = false;
         for (const os of Object.keys(lista)) {
+          // Renova a vez de vigia a cada OS: se outra aba assumiu (ciclo demorado ou aba em segundo plano), para aqui.
+          renovarVigia();
+          if (!souVigia) { perdeuVigia = true; break; }
           if ((proxima.get(os) || 0) > Date.now()) { diag[os] = estado[os]?.devido ? `${estado[os].minutos} min sem relato` : "em dia"; continue; }
           let a;
           try {
@@ -596,6 +637,12 @@
           }
           const agora = Date.now();
           falhas.delete(os);
+          if (!a.tipo.painel) {
+            delete avisos[os]; delete estado[os];
+            proxima.set(os, agora + 10 * MIN);
+            diag[os] = `fora do painel (${a.tipo.texto}): sem aviso`;
+            continue;
+          }
           if (a.pedidoDesmarque) {
             estado[os] = { devido: false };
             proxima.set(os, agora + 2 * MIN);
@@ -606,19 +653,22 @@
           const base = Math.max(a.base || 0, lista[os].visto || 0);
           const minutos = Math.floor((agora - base) / MIN);
           const janela = Math.floor((agora - base) / LIMITE);
+          const obsTipo = a.tipo.lido ? "" : " [tipo do atendimento não lido]";
           if (janela > 0) {
             const marca = `${base}|${janela}`;
-            if (avisos[os] !== marca) { notificar(os, minutos); avisos[os] = marca; }
+            if (avisos[os] !== marca && podeAvisar(os, marca)) notificar(os, minutos);
+            avisos[os] = marca;
             estado[os] = { devido: true, minutos, marca };
             proxima.set(os, agora + MIN);
-            diag[os] = `${minutos} min sem relato (avisado)`;
+            diag[os] = `${minutos} min sem relato (avisado)${obsTipo}`;
           } else {
             estado[os] = { devido: false };
             proxima.set(os, Math.min(base + LIMITE, agora + 5 * MIN));
-            diag[os] = `em dia (${minutos} min desde o último relato)`;
+            diag[os] = `em dia (${minutos} min desde o último relato)${obsTipo}`;
           }
           await esperar(1000);
         }
+        if (perdeuVigia) return; // a outra aba grava; não sobrescreve com dados velhos
         const listaAtual = ler(K.lista, {});
         for (const os of removidas) delete listaAtual[os];
         GM_setValue(K.lista, listaAtual); GM_setValue(K.avisos, avisos); GM_setValue(K.estado, estado);
