@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MaxData | Solicitação de Desmarque e Notificações
 // @namespace    maxdata-analistas-local
-// @version      1.5.7
+// @version      1.5.8
 // @updateURL    https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @downloadURL  https://savyo-rangel.github.io/maxdata-scripts/scripts/analistas.user.js
 // @author       Caio Cesar, Savyo Rangel - T&D
@@ -139,22 +139,35 @@
           if (t && normalizar(t[2]) === tec || c && (normalizar(c[1]) === tec || m.autor === tec)) desde = m.em;
         }
       }
-      let melhor = 0;
+      // Vale o relato do próprio analista feito hoje, mesmo que a OS tenha ido para o líder e voltado.
+      // De outro dia, só vale se for depois da última vez que ele pegou a OS.
+      const aPartirDe = Math.min(desde, new Date().setHours(0, 0, 0, 0));
+      let melhor = 0, anterior = null;
       for (const m of msgs) {
-        if (m.em < desde || m.autor !== tec) continue;
+        if (m.autor !== tec) continue;
         const texto = m.texto.split("\n").filter(l => !AUTOMATICAS.some(rx => rx.test(l.trim()))).join(" ").replace(/\s+/g, " ").trim();
         const palavras = new Set(texto.split(" ").map(w => normalizar(w).replace(/[^A-Z0-9]/g, "")).filter(w => w.length >= 2 && !/^(.)\1+$/.test(w))).size;
-        if (texto.length >= MIN_CARACTERES && palavras >= MIN_PALAVRAS) return {
+        const valido = texto.length >= MIN_CARACTERES && palavras >= MIN_PALAVRAS;
+        if (m.em < aPartirDe) {
+          if (valido) anterior = m.em;
+          continue;
+        }
+        if (valido) return {
           ok: true
         };
         melhor = Math.max(melhor, texto.length);
       }
       return {
         ok: false,
-        melhor: melhor
+        melhor: melhor,
+        anterior: anterior
       };
     }
     const TEXTO_TRAVA = "Antes de pedir o desmarque, publique na OS um relato com a situação atual do atendimento.";
+    const textoTrava = () => {
+      const em = relatoNoTrecho().anterior;
+      return em ? `Seu último relato nesta OS é de ${new Date(em).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}. Publique um novo com a situação atual antes de pedir o desmarque.` : TEXTO_TRAVA;
+    };
     let bloqueado = false;
     const precisaTravar = s => perfilAnalista() && ehAR(s) && !salvoAR && !relatoNoTrecho().ok;
     let valorAnterior = prioridade()?.value ?? "";
@@ -230,7 +243,7 @@
       const s = prioridade();
       if (!s) return;
       const escolhidoAR = ehAR(s);
-      if (bloqueado && !escolhidoAR) return aviso(TEXTO_TRAVA, true);
+      if (bloqueado && !escolhidoAR) return aviso(textoTrava(), true);
       if (situacaoPedido === "atendido") return aviso("Pedido atendido: você foi desmarcado deste atendimento.");
       if (situacaoPedido === "encerrado") return aviso(`Pedido encerrado: a prioridade voltou para ${novaPrioridade || "outra"} e o atendimento continua com você. Recarregue a página (F5) antes de gravar.`, true);
       if (salvoAR && escolhidoAR) aviso(`Pedido de desmarque enviado${pedidoEm ? ` ${quando(pedidoEm)}` : ""}. Aguarde o líder desmarcar.`, false, {
