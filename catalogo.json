@@ -5,7 +5,7 @@
       "id": "analistas",
       "nome": "Solicitação de Desmarque e Notificações",
       "publico": "Analistas",
-      "versao": "1.5.7",
+      "versao": "1.5.8",
       "onde": "Max-Atendimento e painel",
       "descricao": "Pedido de desmarque ao líder, aviso para relatar a OS a cada 30 minutos e aviso de atendimento na fila do painel.",
       "arquivo": "scripts/analistas.user.js"
